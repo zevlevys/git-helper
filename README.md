@@ -32,7 +32,7 @@ All commands are run from the tool root (this repo) unless you override `--root`
 - **Reset**: capture or reuse the original baseline of the target repo, reset it, and rebuild the patch queue.
 
 ```bash
-python ai_commit_tool.py reset --repo ../target-repo --patches ../patches
+python ai_commit_tool.py reset --repo ./target-repo --patches ./patches
 ```
 
 Behavior:
@@ -42,7 +42,6 @@ Behavior:
 - Runs `git reset --hard <original_ref>` and `git clean -fdx` in the repo.
 - Scans the patches directory for `*.patch` / `*.mbox` files and sorts them by name.
 - Writes tool state to `.ai-commit-state.json`.
-
 - **Next commit**: stage the next patch for review by copying it into the repo.
 
 ```bash
@@ -51,11 +50,10 @@ python ai_commit_tool.py next-commit
 
 Behavior:
 
-- Copies the next patch (or the first, after reset) to **`<repo>/next-commit.patch`**.
+- Copies the next patch (or the first, after reset) to `**<repo>/next-commit.patch**`.
 - Outputs JSON with only the path to that file: `{"path": "/absolute/path/to/repo/next-commit.patch"}`.
 - If already reviewing, re-outputs the same path so the AI can re-fetch it.
 - If there are no patches or the queue is done: `{"status": "done", "reason": "no_patches"}` or `{"status": "done"}`.
-
 - **Accept**: apply the current patch as a commit. The AI must then call **next-commit** to get the next patch.
 
 ```bash
@@ -74,30 +72,22 @@ The AI only ever receives a path (to `next-commit.patch`) from **next-commit**, 
 ### Example workflow
 
 1. Reset and get the first patch:
-
-   ```bash
+  ```bash
    python ai_commit_tool.py reset --repo ../target-repo --patches ../patches
    python ai_commit_tool.py next-commit
    # -> {"path": "/abs/path/to/target-repo/next-commit.patch"}
-   ```
-
+  ```
 2. The AI reads and reviews `target-repo/next-commit.patch`.
-
 3. If the AI accepts the commit:
-
-   ```bash
+  ```bash
    python ai_commit_tool.py accept
    # -> applies it; {"status": "ok"} if more patches, {"status": "done"} if none left
-   ```
-
+  ```
 4. If there are more patches, the AI requests the next one and repeats:
-
-   ```bash
+  ```bash
    python ai_commit_tool.py next-commit
    # -> {"path": "/abs/path/to/target-repo/next-commit.patch"} (next patch copied there)
-   ```
-
+  ```
    Then review → accept → next-commit → … until `accept` returns `{"status": "done"}`.
 
 To start over from the original repo state and the beginning of the patch queue, run `reset` again.
-
